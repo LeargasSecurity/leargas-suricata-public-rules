@@ -1,0 +1,10 @@
+# Local Suricata artifacts / secrets — never commit
+*.env
+.env
+*.log
+eve.json
+fast.log
+stats.log
+*.pcap
+!tests/*.pcap
+/tmp/
