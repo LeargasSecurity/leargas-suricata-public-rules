@@ -20,7 +20,9 @@ jobs:
       - name: Load-test every rule file (suricata -T)
         run: |
           set -e
+          # enip parser is disabled by default; enable it so rules/enip.rules
+          # load-tests (harmless for the other rule files).
           for f in rules/*.rules; do
             echo "== $f =="
-            sudo suricata -T -S "$f"
+            sudo suricata -T -S "$f" --set app-layer.protocols.enip.enabled=yes
           done

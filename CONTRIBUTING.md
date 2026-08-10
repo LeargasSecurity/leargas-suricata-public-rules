@@ -24,6 +24,7 @@ maintained by **Léargas Security** and released under **GPL-2.0**.
 |---|---|
 | `42000000`–`42099999` | Modbus |
 | `42020000`–`42029999` | DNP3 |
+| `42044000`–`42044999` | EtherNet/IP + CIP |
 | `3700000`–`3700999` | S7comm (reserved — `suricata-ics-parsers`) |
 
 Pick the next free SID in the relevant range and never reuse one.
