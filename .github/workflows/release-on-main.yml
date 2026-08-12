@@ -1,0 +1,74 @@
+name: Create release on push to main
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create tarball of rules/*.rules
+        id: tar
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          # Use nullglob so the glob expands to nothing if no matches
+          shopt -s nullglob
+          files=(rules/*.rules)
+          if [ ${#files[@]} -gt 0 ]; then
+            tar -czf artifacts/leargas-ot.tar.gz "${files[@]}"
+          else
+            # create an empty tarball if no files found to avoid failing the job
+            tar -czf artifacts/leargas-ot.tar.gz --files-from /dev/null
+          fi
+          echo "artifact_path=artifacts/leargas-ot.tar.gz" >> $GITHUB_OUTPUT
+
+      - name: Read README.md and append artifact name to release body
+        id: readme
+        run: |
+          # Export multiline output to $GITHUB_OUTPUT
+          if [ -f README.md ]; then
+            echo "body<<EOF" >> $GITHUB_OUTPUT
+            cat README.md >> $GITHUB_OUTPUT
+            echo "" >> $GITHUB_OUTPUT
+            echo "Artifact: leargas-ot.tar.gz" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          else
+            echo "body<<EOF" >> $GITHUB_OUTPUT
+            echo "README.md not found in repo." >> $GITHUB_OUTPUT
+            echo "" >> $GITHUB_OUTPUT
+            echo "Artifact: leargas-ot.tar.gz" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create GitHub Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: release-${{ github.sha }}
+          release_name: "release ${{ github.sha }}"
+          body: ${{ steps.readme.outputs.body }}
+          draft: false
+          prerelease: false
+
+      - name: Upload release asset (leargas-ot.tar.gz)
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{ steps.tar.outputs.artifact_path }}
+          asset_name: leargas-ot.tar.gz
+          asset_content_type: application/gzip
+
+      - name: Output release URL
+        run: |
+          echo "Release created: ${{ steps.create_release.outputs.html_url || 'html_url not provided' }}"
