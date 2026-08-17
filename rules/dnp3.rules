@@ -76,3 +76,12 @@ alert dnp3 any any -> $HOME_NET 20000 ( \
     target:dest_ip; \
     sid:42020013; rev:1; \
 )
+
+alert dnp3 any any -> $HOME_NET 20000 ( \
+    msg:"LEARGAS OT DNP3 Disable Unsolicited Responses (event reporting suppression)"; \
+    dnp3_func:21; \
+    classtype:attempted-admin; \
+    metadata:tag OT, tag DNP3, deployment Internal, mitre_attack_technique T0878, signature_severity Major, created_at 2026_08_16; \
+    target:dest_ip; \
+    sid:42020014; rev:1; \
+)
